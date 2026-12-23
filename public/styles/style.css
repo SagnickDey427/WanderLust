@@ -16,7 +16,8 @@ body {
 .navbar {
   height: 5rem;
   background-color: #fff !important;
-  }
+}
+
 .navbar-nav {
   background-color: #fff;
 }
@@ -39,19 +40,23 @@ body {
   align-items: center;
   padding: 1.8rem 0;
   background-color: #ebebeb;
-  
+
 }
+
 .f-info-socials i {
   font-size: 1.5rem;
 }
+
 .f-info-socials:hover {
   cursor: pointer;
 }
+
 .f-info-policies a {
   text-decoration: none;
   color: #222;
   padding: 0 0.4rem;
 }
+
 .f-info-policies a:hover {
   text-decoration: underline;
 }
@@ -68,6 +73,7 @@ body {
   height: 15rem;
   border-radius: 1rem;
 }
+
 .card-body {
   font-family: "Plus Jakarta Sans", sans-serif !important;
   font-weight: 400;
@@ -81,6 +87,7 @@ body {
 .card-img-overlay {
   opacity: 0;
 }
+
 .card-img-overlay:hover {
   opacity: 0.2;
   background-color: #fff;
@@ -88,28 +95,30 @@ body {
 
 
 /*Index page*/
-.filters{
+.filters {
   display: flex;
   overflow-x: auto;
   align-items: center;
   justify-content: space-around;
 
 }
-.filter{
+
+.filter {
   text-align: center;
   margin: 1rem 2rem;
   opacity: 0.5;
 }
-.filter p{
+
+.filter p {
   font-size: 0.8rem;
 }
 
-.filter:hover{
+.filter:hover {
   opacity: 1;
   cursor: pointer;
 }
 
-.tax-toggle{
+.tax-toggle {
   margin: 1rem 0rem 0.5rem 0.5rem;
   height: 3rem;
   padding-right: 0.4rem;
@@ -117,23 +126,26 @@ body {
   opacity: 0.7;
   font-size: 0.8rem;
 }
-.tax-toggle:checked{
+
+.tax-toggle:checked {
   opacity: 1;
 }
-.tax-toggle .form-switch label{
+
+.tax-toggle .form-switch label {
   text-align: center;
 }
 
-.tax-info{
-  display:none ;
+.tax-info {
+  display: none;
 }
 
-.idxPgsearch-btn{
+.idxPgsearch-btn {
   background-color: #fa424d !important;
   color: #fff !important;
   border-radius: 1.3rem !important;
   padding: 0 1rem 0 1rem !important;
 }
+
 /* .idxPgsearch-btn:hover{
   background-color: #fa424d;
   color: #fff;
@@ -141,13 +153,13 @@ body {
   padding: 0 1rem 0 1rem;
 } */
 
-.idxPgsearch-btn i{
+.idxPgsearch-btn i {
   display: inline;
   margin-right: 0.5rem;
 }
 
-.search-inp{
-  padding: 0.5rem 3rem !important; 
+.search-inp {
+  padding: 0.5rem 3rem !important;
   border-radius: 1.3rem !important;
 
 }
@@ -171,19 +183,20 @@ body {
 
 .login-page-bg {
   transition: background-image 1.5s ease-in-out;
-  background: 
-    /* Top Gradient: Blends with White Navbar */ linear-gradient(
-      to bottom,
+  background:
+    /* Top Gradient: Blends with White Navbar */
+    linear-gradient(to bottom,
       #ffffff 0%,
-      transparent 10%
-    ),
+      transparent 10%),
     /* Bottom Gradient: Blends with #ebebeb Footer */
-      linear-gradient(to top, #ebebeb 0%, transparent 10%),
-    /* The Background Image */ url("https://images.unsplash.com/photo-1530625797990-6b8c366c4b83?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D");
+    linear-gradient(to top, #ebebeb 0%, transparent 10%),
+    /* The Background Image */
+    url("https://images.unsplash.com/photo-1530625797990-6b8c366c4b83?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D");
 
   background-size: cover;
   background-position: center;
-  background-attachment: fixed; /* Keeps the blend stable while scrolling */
+  background-attachment: fixed;
+  /* Keeps the blend stable while scrolling */
 }
 
 /*Show page*/
@@ -191,10 +204,12 @@ body {
 .show-img {
   height: 74vh;
 }
+
 #lt-desc {
   opacity: 0.7;
   font-style: italic;
 }
+
 .card-text p {
   margin: 2rem 0;
 }
@@ -203,15 +218,16 @@ body {
   display: flex;
   justify-content: flex-start;
 }
+
 .show-btns {
   display: flex;
 }
 
-.category-listing{
+.category-listing {
   padding: 0.2rem 1rem 0.2rem 0.1rem;
   border-radius: 0.8rem;
   margin-bottom: 2rem;
-  border:1px solid #fa424d;
+  border: 1px solid #fa424d;
 }
 
 /*Map styling*/
@@ -219,6 +235,7 @@ body {
   height: 400px;
   width: 80vh;
 }
+
 .wanderlust-marker {
   display: flex;
   align-items: center;
@@ -230,13 +247,16 @@ body {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
   cursor: pointer;
 }
+
 .wanderlust-marker i {
   font-size: 20px;
   color: #ff385c;
 }
+
 .wanderlust-marker .official-logo {
   display: none;
 }
+
 /* HOVER EFFECTS */
 .wanderlust-marker:hover {
   background-color: #ff385c;
@@ -271,17 +291,21 @@ body {
   .card-img-top {
     height: 10rem;
   }
+
   .listing-card {
     width: 70%;
   }
+
   #card-holder {
     display: flex;
     flex-direction: column;
     align-items: center;
   }
+
   .show-img {
     height: 50vh;
   }
+
   #review-holder {
     display: flex;
     flex-direction: column;
@@ -291,4 +315,40 @@ body {
   .add-left-padding {
     padding-left: 2vw;
   }
+}
+
+
+/* Wishlist button */
+
+.wishlist-form {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+}
+
+.wishlist-btn {
+  background: white;
+  border: none;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.wishlist-btn .fa-solid {
+  color: #fa424d;
+}
+
+.wishlist-btn .fa-regular {
+  color: #333;
+}
+
+.wishlist-btn:hover {
+  transform: scale(1.1);
 }

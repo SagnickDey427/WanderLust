@@ -6,7 +6,7 @@ maptilerClient.config.apiKey = mapToken;
 
 module.exports.index = async (req,res)=>{
     const listings = await Listing.find({});
-    res.render("listings/index.ejs",{listings});
+    res.render("listings/index.ejs",{listings,returnTo:req.originalUrl});
 }
 
 module.exports.renderNewForm = (req,res)=>{
@@ -83,7 +83,7 @@ module.exports.filterListings = async (req,res)=>{
     let listings = await Listing.find({category : filterCateg});
     console.log(listings);
     let selectedCateg = filterCateg;
-    res.render("listings/index.ejs",{listings,selectedCateg});
+    res.render("listings/index.ejs",{listings,selectedCateg,returnTo:req.originalUrl});
 }
 
 module.exports.searchListings = async (req,res)=>{
@@ -103,6 +103,5 @@ module.exports.searchListings = async (req,res)=>{
     let results = await Listing.find({ $and: conditions });
     console.log(results);
 
-    res.render("listings/index.ejs", { listings: results });
-
+    res.render("listings/index.ejs", { listings: results,returnTo:"/listings" });
 }
