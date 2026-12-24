@@ -201,39 +201,356 @@ body {
 
 /*Show page*/
 
-.show-img {
-  height: 74vh;
+.listing-show-page {
+  max-width: 1120px;
+  margin: 2rem auto 3rem;
+  color: #222;
+  font-family: "Plus Jakarta Sans", sans-serif;
 }
 
-#lt-desc {
-  opacity: 0.7;
-  font-style: italic;
-}
-
-.card-text p {
-  margin: 2rem 0;
-}
-
-.control-btns {
-  display: flex;
-  justify-content: flex-start;
-}
-
-.show-btns {
-  display: flex;
-}
-
-.category-listing {
-  padding: 0.2rem 1rem 0.2rem 0.1rem;
-  border-radius: 0.8rem;
+.listing-hero {
   margin-bottom: 2rem;
+}
+
+.listing-heading {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.listing-category-label {
+  margin: 0 0 0.35rem;
+  color: #fa424d;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.listing-category-label i {
+  margin-right: 0.35rem;
+}
+
+.listing-title {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.75rem);
+  font-weight: 750;
+  line-height: 1.12;
+}
+
+.listing-location-heading {
+  margin: 0.65rem 0 0;
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+.listing-location-heading i {
+  margin-right: 0.35rem;
+  color: #fa424d;
+}
+
+.listing-image-wrap {
+  height: 540px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #f1f1f1;
+  box-shadow: 0 12px 35px rgba(34, 34, 34, 0.1);
+}
+
+.listing-show-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.listing-content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.55fr);
+  gap: 2.25rem;
+  align-items: start;
+}
+
+.listing-details,
+.reviews-panel {
+  min-width: 0;
+}
+
+.host-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.host-label {
+  margin: 0 0 0.2rem;
+  color: #717171;
+  font-size: 0.82rem;
+}
+
+.host-name {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 750;
+}
+
+.listing-price {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.listing-price strong {
+  display: block;
+  color: #222;
+  font-size: 1.5rem;
+}
+
+.listing-price span {
+  color: #717171;
+  font-size: 0.85rem;
+}
+
+.listing-divider {
+  height: 1px;
+  margin: 1.5rem 0;
+  background: #e8e8e8;
+}
+
+.listing-description h3,
+.review-form-section h2,
+.all-reviews-section h2,
+.map-heading h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+
+.listing-description p {
+  margin: 0.75rem 0 0;
+  color: #4b5563;
+  line-height: 1.75;
+  white-space: pre-line;
+}
+
+.listing-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.listing-fact {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 76px;
+  padding: 0.9rem;
+  border: 1px solid #ececec;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.listing-fact > i {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  flex: 0 0 42px;
+  border-radius: 50%;
+  background: #fff1f2;
+  color: #fa424d;
+}
+
+.listing-fact div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.listing-fact span {
+  color: #717171;
+  font-size: 0.75rem;
+}
+
+.listing-fact strong {
+  overflow: hidden;
+  font-size: 0.92rem;
+  text-overflow: ellipsis;
+}
+
+.owner-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #e8e8e8;
+}
+
+.owner-actions > span {
+  color: #717171;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.owner-actions div {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.owner-actions .btn {
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.reviews-panel {
+  border: 1px solid #e7e7e7;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(34, 34, 34, 0.07);
+}
+
+.review-form-section,
+.all-reviews-section {
+  padding: 1.25rem;
+}
+
+.all-reviews-section {
+  border-top: 1px solid #ececec;
+}
+
+.section-subtitle {
+  margin: 0.4rem 0 1rem;
+  color: #717171;
+  font-size: 0.85rem;
+}
+
+.rating-field {
+  margin-bottom: 0.75rem;
+}
+
+.rating-field .form-label,
+.comment-field .form-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.rating-field .starability-heartbeat {
+  margin: 0.25rem 0 0;
+}
+
+.comment-field textarea {
+  border-radius: 12px;
+  resize: vertical;
+}
+
+.btn-review-submit {
+  width: 100%;
+  margin-top: 0.85rem;
   border: 1px solid #fa424d;
+  border-radius: 999px;
+  background: #fa424d;
+  color: #fff;
+  font-weight: 700;
+}
+
+.btn-review-submit:hover {
+  border-color: #df2634;
+  background: #df2634;
+  color: #fff;
+}
+
+.all-reviews-section h2 span {
+  display: inline-grid;
+  min-width: 26px;
+  height: 26px;
+  margin-left: 0.3rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff1f2;
+  color: #fa424d;
+  font-size: 0.75rem;
+}
+
+.reviewCards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 0;
+}
+
+.review-card {
+  padding: 0.9rem;
+  border: 1px solid #eeeeee;
+  border-radius: 12px;
+  background: #fafafa;
+}
+
+.review-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.review-card-header h3 {
+  margin: 0 0 0.15rem;
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+.review-card-header .starability-result {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.review-delete-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #b42318;
+}
+
+.review-delete-btn:hover {
+  background: #fee4e2;
+}
+
+.review-comment {
+  margin: 0.65rem 0 0;
+  color: #4b5563;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.map-section {
+  margin-top: 3rem;
+}
+
+.map-heading {
+  margin-bottom: 1rem;
+}
+
+.map-heading p {
+  margin: 0.35rem 0 0;
+  color: #717171;
 }
 
 /*Map styling*/
 #map {
-  height: 400px;
-  width: 80vh;
+  width: 100%;
+  height: 420px;
+  overflow: hidden;
+  border-radius: 18px;
 }
 
 .wanderlust-marker {
@@ -279,15 +596,26 @@ body {
   padding: 0 0.3rem;
 }
 
-@media (max-width: 550px) {
-  #map {
-    height: 350px;
-    width: 50vh;
-    margin: auto;
+@media (max-width: 850px) {
+  .listing-show-page {
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
+  }
+
+  .listing-image-wrap {
+    height: 460px;
+  }
+
+  .listing-content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .reviews-panel {
+    margin-top: 0.25rem;
   }
 }
 
-@media (max-width: 530px) {
+@media (max-width: 550px) {
   .card-img-top {
     height: 10rem;
   }
@@ -296,24 +624,65 @@ body {
     width: 70%;
   }
 
-  #card-holder {
-    display: flex;
+  .listing-show-page {
+    margin-top: 1.25rem;
+  }
+
+  .listing-heading {
+    align-items: flex-start;
+  }
+
+  .listing-heading .wishlist-form {
+    position: static;
+    flex: 0 0 auto;
+  }
+
+  .listing-image-wrap {
+    height: 360px;
+    border-radius: 16px;
+  }
+
+  .listing-content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .listing-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .owner-actions {
+    align-items: flex-start;
     flex-direction: column;
-    align-items: center;
   }
 
-  .show-img {
-    height: 50vh;
+  .owner-actions div {
+    width: 100%;
   }
 
-  #review-holder {
-    display: flex;
+  .owner-actions .btn {
+    flex: 1;
+  }
+
+  #map {
+    height: 350px;
+  }
+}
+
+@media (max-width: 380px) {
+  .listing-image-wrap {
+    height: 300px;
+  }
+
+  .host-price-row {
+    align-items: flex-start;
+  }
+
+  .listing-price strong {
+    font-size: 1.25rem;
+  }
+
+  .owner-actions div {
     flex-direction: column;
-    align-items: center;
-  }
-
-  .add-left-padding {
-    padding-left: 2vw;
   }
 }
 

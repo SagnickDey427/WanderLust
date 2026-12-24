@@ -64,6 +64,10 @@ module.exports.createNewListing = async (req,res)=>{
         limit : 1,
     });
 
+    if (!result.features?.length) {
+      req.flash("error", "Location could not be found. Please enter a valid location.");
+      return res.redirect("/listings/new");
+    }
 
     const url = req.file.path;
     const filename = req.file.filename;

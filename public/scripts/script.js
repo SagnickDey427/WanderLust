@@ -24,6 +24,14 @@
 const rangeInput = document.getElementById("range4");
 const rangeOutput = document.getElementById("rangeValue");
 
+if (rangeInput && rangeOutput) {
+  rangeOutput.textContent = rangeInput.value;
+
+  rangeInput.addEventListener("input", () => {
+    rangeOutput.textContent = rangeInput.value;
+  });
+}
+
 // Set initial value
 rangeOutput.textContent = rangeInput.value;
 
