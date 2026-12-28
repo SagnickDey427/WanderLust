@@ -42,6 +42,11 @@ const listingSchema  = new Schema({
     category:{
         type:String,
         enum:["Trending","Beach","Mountains","Snow","Rooms","Iconic cities","Luxury","Amazing view","Spa","Boating","Pools"],
+    },
+    maxGuests:{
+        type:Number,
+        default:1,
+        min:1
     }
 })
 
