@@ -10,6 +10,7 @@ const upload = multer({ storage});
 
 //Controllers
 const listingController = require("../controllers/listings.js");
+const bookingController = require("../controllers/bookings.js");
 
 //🗺️ Index route and post req of create route
 router
@@ -40,5 +41,8 @@ router.get(
   isOwner,
   wrapAsync(listingController.editListing)
 );
+
+//🗺️ Create booking route
+router.post("/:id/bookings", isLoggedIn, wrapAsync(bookingController.createBooking));
 
 module.exports = router;

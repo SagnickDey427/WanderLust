@@ -47,6 +47,10 @@ const listingSchema  = new Schema({
         type:Number,
         default:1,
         min:1
+    },
+    isActive:{
+        type:Boolean,
+        default:true
     }
 })
 
