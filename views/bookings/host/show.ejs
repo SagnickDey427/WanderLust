@@ -1,0 +1,38 @@
+<% layout('/layouts/boilerplate.ejs') -%>
+
+<main class="container py-4">
+    <a href="/bookings/host" class="btn btn-link px-0">Back to booking requests</a>
+    <h1 class="mb-4">Guest booking details</h1>
+    <section class="card">
+        <div class="card-body">
+            <h2 class="h4"><%= booking.listing ? booking.listing.title : "Listing unavailable" %></h2>
+            <% if (booking.listing) { %>
+                <p><%= booking.listing.location %><%= booking.listing.country ? `, ${booking.listing.country}` : "" %></p>
+            <% } %>
+            <dl class="row">
+                <dt class="col-sm-4">Guest</dt>
+                <dd class="col-sm-8"><%= booking.guest ? booking.guest.username : "Guest unavailable" %></dd>
+                <dt class="col-sm-4">Check-in</dt>
+                <dd class="col-sm-8"><%= booking.checkIn.toLocaleDateString() %></dd>
+                <dt class="col-sm-4">Check-out</dt>
+                <dd class="col-sm-8"><%= booking.checkOut.toLocaleDateString() %></dd>
+                <dt class="col-sm-4">Guests</dt>
+                <dd class="col-sm-8"><%= booking.guestCount %></dd>
+                <dt class="col-sm-4">Price per night</dt>
+                <dd class="col-sm-8">$<%= booking.pricePerNight.toLocaleString('en-US') %></dd>
+                <dt class="col-sm-4">Total</dt>
+                <dd class="col-sm-8">$<%= booking.totalPrice.toLocaleString('en-US') %></dd>
+                <dt class="col-sm-4">Status</dt>
+                <dd class="col-sm-8"><%= booking.status %></dd>
+            </dl>
+            <% if (booking.status === "pending" && new Date() < booking.checkIn) { %>
+                <form action="/bookings/<%= booking._id %>/accept" method="post" class="d-inline">
+                    <button class="btn btn-success" type="submit">Accept booking</button>
+                </form>
+                <form action="/bookings/<%= booking._id %>/reject" method="post" class="d-inline">
+                    <button class="btn btn-outline-danger" type="submit">Reject booking</button>
+                </form>
+            <% } %>
+        </div>
+    </section>
+</main>

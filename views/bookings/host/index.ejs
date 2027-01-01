@@ -1,0 +1,33 @@
+<% layout('/layouts/boilerplate.ejs') -%>
+
+<main class="container py-4">
+    <h1 class="mb-4">Guest booking requests</h1>
+    <% if (bookings.length === 0) { %>
+        <p>You have no booking requests yet.</p>
+    <% } else { %>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Listing</th>
+                        <th scope="col">Guest</th>
+                        <th scope="col">Dates</th>
+                        <th scope="col">Status</th>
+                        <th scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% for (const booking of bookings) { %>
+                        <tr>
+                            <td><%= booking.listing ? booking.listing.title : "Listing unavailable" %></td>
+                            <td><%= booking.guest ? booking.guest.username : "Guest unavailable" %></td>
+                            <td><%= booking.checkIn.toLocaleDateString() %> – <%= booking.checkOut.toLocaleDateString() %></td>
+                            <td><%= booking.status %></td>
+                            <td><a class="btn btn-outline-primary btn-sm" href="/bookings/<%= booking._id %>/host">Details</a></td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+</main>

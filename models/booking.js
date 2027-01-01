@@ -37,7 +37,7 @@ const bookingSchema = new Schema({
     },
     status:{
         type:String,
-        enum:['pending','confirmed','completed','cancelled','rejected'],
+        enum:['pending','confirmed','completed','cancelled','rejected','expired'],
         default:'pending'
     },
     totalPrice:{

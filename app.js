@@ -8,6 +8,7 @@ const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 const wishlistRouter = require("./routes/wishlist.js");
+const bookingRouter = require("./routes/booking.js");
 
 const session = require("express-session");
 const flash = require("connect-flash");
@@ -59,6 +60,7 @@ function createApp({ sessionStore } = {}) {
     });
 
     app.use("/wishlist", wishlistRouter);
+    app.use("/bookings", bookingRouter);
     app.use("/listings", listingRouter);
     app.use("/listings/:id/reviews", reviewRouter);
     app.use("/", userRouter);
