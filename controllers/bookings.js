@@ -111,30 +111,62 @@ module.exports.getBookingDetailsForHost = async (req,res)=>{
 
 module.exports.acceptBooking = async (req,res)=>{
     const id = getBookingId(req);
-    const booking = await loadBooking(id);
-    requireParticipant(booking, req.user._id, "host");
-    ensureBookingCanChange(booking);
-    ensureDecisionWindowOpen(booking);
+    const session = await mongoose.startSession();
+    let updatedBooking;
 
-    const conflictingBooking = await Booking.findOne({
-        _id: { $ne: booking._id },
-        listing: booking.listing,
-        status: { $in: ACTIVE_BOOKING_STATUSES },
-        checkIn: { $lt: booking.checkOut },
-        checkOut: { $gt: booking.checkIn }
-    });
-    if (conflictingBooking) {
-        throw new ExpressError(409, "The booking dates conflict with another active booking");
+    try {
+        await session.withTransaction(async () => {
+            const booking = await Booking.findById(id).session(session);
+            if (!booking) {
+                throw new ExpressError(404, "Booking not found");
+            }
+            const listing = await Listing.findById(booking.listing).session(session);
+            if (!listing) {
+                throw new ExpressError(404, "Listing not found");
+            }
+
+            requireParticipant(booking, req.user._id, "host");
+            ensureBookingCanChange(booking);
+            ensureDecisionWindowOpen(booking);
+
+            const updatedListing = await Listing.findOneAndUpdate(
+                { _id: listing._id },
+                { $inc: { acceptanceVersion: 1 } },
+                { new: true, session }
+            );
+            if (!updatedListing) {
+                throw new ExpressError(404, "Listing not found");
+            }
+
+            const conflictingBooking = await Booking.findOne({
+                _id: { $ne: booking._id },
+                listing: booking.listing,
+                status: "confirmed",
+                checkIn: { $lt: booking.checkOut },
+                checkOut: { $gt: booking.checkIn }
+            }).session(session);
+            if (conflictingBooking) {
+                throw new ExpressError(409, "The booking dates conflict with another active booking");
+            }
+
+            updatedBooking = await Booking.findOneAndUpdate(
+                { _id: booking._id, host: req.user._id, status: "pending" },
+                { $set: { status: "confirmed" } },
+                { new: true, session }
+            );
+            if (!updatedBooking) {
+                throw new ExpressError(409, "Booking status changed; reload and try again");
+            }
+        });
+    } catch (error) {
+        if (session.inTransaction()) {
+            await session.abortTransaction();
+        }
+        throw error;
+    } finally {
+        await session.endSession();
     }
 
-    const updatedBooking = await Booking.findOneAndUpdate(
-        { _id: booking._id, host: req.user._id, status: "pending" },
-        { $set: { status: "confirmed" } },
-        { new: true }
-    );
-    if (!updatedBooking) {
-        throw new ExpressError(409, "Booking status changed; reload and try again");
-    }
     redirectToListing(req, res, updatedBooking, "Booking accepted successfully");
 }
 
@@ -284,7 +316,7 @@ module.exports.createBooking = async (req, res) => {
 
     const conflictingBooking = await Booking.findOne({
         listing: listing._id,
-        status: { $in: ACTIVE_BOOKING_STATUSES },
+        status: "confirmed",
         checkIn: { $lt: checkOutDate },
         checkOut: { $gt: checkInDate }
     });

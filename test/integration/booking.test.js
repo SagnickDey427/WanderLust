@@ -4,7 +4,7 @@ const { after, before, beforeEach, test } = require("node:test");
 const assert = require("node:assert/strict");
 const mongoose = require("mongoose");
 const request = require("supertest");
-const { MongoMemoryServer } = require("mongodb-memory-server");
+const { MongoMemoryReplSet } = require("mongodb-memory-server");
 
 const createApp = require("../../app.js");
 const User = require("../../models/user.js");
@@ -18,7 +18,7 @@ let mongo;
 let app;
 
 before(async () => {
-    mongo = await MongoMemoryServer.create();
+    mongo = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
     await mongoose.connect(mongo.getUri());
     app = createApp(); // No sessionStore means Express uses its in-memory store.
 });
@@ -69,8 +69,8 @@ async function createListing({
     });
 }
 
-async function loginAgent(username, password) {
-    const agent = request.agent(app);
+async function loginAgent(username, password, application = app) {
+    const agent = request.agent(application);
     await agent
         .post("/login")
         .type("form")
@@ -163,7 +163,7 @@ test("Unauthorised user tries to book", async () => {
 
 });
 
-test("conflicting booking dates are rejected", async () => {
+test("overlapping pending requests are allowed but confirmed bookings block creation", async () => {
     await createUser({
         username,
         email: "login-test@example.test",
@@ -214,10 +214,24 @@ test("conflicting booking dates are rejected", async () => {
             checkIn: "2027-01-12",
             checkOut: "2027-01-14"
         })
+        .expect(302)
+        .expect("Location", `/listings/${listing._id}`);
+
+    assert.equal(await Booking.countDocuments({ listing: listing._id, status: "pending" }), 2);
+    await Booking.findByIdAndUpdate(booking._id, { $set: { status: "confirmed" } });
+
+    await agent
+        .post(`/listings/${listing._id}/bookings`)
+        .type("form")
+        .send({
+            guestCount: "2",
+            checkIn: "2027-01-12",
+            checkOut: "2027-01-14"
+        })
         .expect(400)
         .expect(/The requested dates conflict with an existing booking/);
 
-    assert.equal(await Booking.countDocuments({ listing: listing._id }), 1);
+    assert.equal(await Booking.countDocuments({ listing: listing._id }), 2);
 });
 
 test("adjacent booking dates are allowed", async () => {
@@ -304,6 +318,93 @@ test("no of guests exceed max allowed guests", async () =>{
     assert.equal(await Booking.countDocuments({ listing: listing._id }), 0);
 });
 
+test("concurrent acceptance of overlapping pending bookings confirms only one", async () => {
+    const { user: guest } = await createUser({ username: "overlap-guest" });
+    const { user: otherGuest } = await createUser({ username: "overlap-other-guest" });
+    const { user: host } = await createUser({ username: "overlap-host" });
+    const listing = await createListing({ owner: host });
+    const firstBooking = await createPendingBooking({
+        listing,
+        guest,
+        host,
+        checkIn: "2099-08-10",
+        checkOut: "2099-08-12"
+    });
+    const secondBooking = await createPendingBooking({
+        listing,
+        guest: otherGuest,
+        host,
+        checkIn: "2099-08-11",
+        checkOut: "2099-08-13"
+    });
+    const hostAgent = await loginAgent("overlap-host", "test-password-123");
+    const secondHostAgent = await loginAgent("overlap-host", "test-password-123", createApp());
+
+    const responses = await Promise.all([
+        hostAgent.post(`/bookings/${firstBooking._id}/accept`),
+        secondHostAgent.post(`/bookings/${secondBooking._id}/accept`)
+    ]);
+
+    assert.deepEqual(responses.map(({ status }) => status).sort(), [302, 409]);
+    assert.equal(await Booking.countDocuments({ listing: listing._id, status: "confirmed" }), 1);
+    assert.equal(await Booking.countDocuments({ listing: listing._id, status: "pending" }), 1);
+    assert.equal((await Listing.findById(listing._id)).acceptanceVersion, 1);
+});
+
+test("concurrent acceptance requests for the same booking only succeed once", async () => {
+    const { user: guest } = await createUser({ username: "same-booking-guest" });
+    const { user: host } = await createUser({ username: "same-booking-host" });
+    const listing = await createListing({ owner: host });
+    const booking = await createPendingBooking({
+        listing,
+        guest,
+        host,
+        checkIn: "2099-09-10",
+        checkOut: "2099-09-12"
+    });
+    const hostAgent = await loginAgent("same-booking-host", "test-password-123");
+    const secondHostAgent = await loginAgent("same-booking-host", "test-password-123", createApp());
+
+    const responses = await Promise.all([
+        hostAgent.post(`/bookings/${booking._id}/accept`),
+        secondHostAgent.post(`/bookings/${booking._id}/accept`)
+    ]);
+
+    assert.deepEqual(responses.map(({ status }) => status).sort(), [302, 409]);
+    assert.equal(await Booking.countDocuments({ _id: booking._id, status: "confirmed" }), 1);
+});
+
+test("concurrent acceptance for different listings both succeeds", async () => {
+    const { user: guest } = await createUser({ username: "separate-listing-guest" });
+    const { user: host } = await createUser({ username: "separate-listing-host" });
+    const firstListing = await createListing({ owner: host });
+    const secondListing = await createListing({ owner: host });
+    const firstBooking = await createPendingBooking({
+        listing: firstListing,
+        guest,
+        host,
+        checkIn: "2099-10-10",
+        checkOut: "2099-10-12"
+    });
+    const secondBooking = await createPendingBooking({
+        listing: secondListing,
+        guest,
+        host,
+        checkIn: "2099-10-10",
+        checkOut: "2099-10-12"
+    });
+    const hostAgent = await loginAgent("separate-listing-host", "test-password-123");
+    const secondHostAgent = await loginAgent("separate-listing-host", "test-password-123", createApp());
+
+    const responses = await Promise.all([
+        hostAgent.post(`/bookings/${firstBooking._id}/accept`),
+        secondHostAgent.post(`/bookings/${secondBooking._id}/accept`)
+    ]);
+
+    assert.deepEqual(responses.map(({ status }) => status), [302, 302]);
+    assert.equal(await Booking.countDocuments({ status: "confirmed" }), 2);
+});
+
 test("host decisions enforce ownership, pending state, cutoff, and date conflicts", async () => {
     const { user: guest } = await createUser({ username: "decision-guest" });
     const { user: host } = await createUser({ username: "decision-host" });
@@ -332,16 +433,15 @@ test("host decisions enforce ownership, pending state, cutoff, and date conflict
     const hostAgent = await loginAgent("decision-host", "test-password-123");
     await hostAgent
         .post(`/bookings/${booking._id}/accept`)
-        .expect(409)
-        .expect(/conflict with another active booking/);
-    assert.equal((await Booking.findById(booking._id)).status, "pending");
-
-    await Booking.findByIdAndDelete(conflictingBooking._id);
-    await hostAgent
-        .post(`/bookings/${booking._id}/accept`)
         .expect(302)
         .expect("Location", `/listings/${listing._id}`);
     assert.equal((await Booking.findById(booking._id)).status, "confirmed");
+    assert.equal((await Booking.findById(conflictingBooking._id)).status, "pending");
+    await hostAgent
+        .post(`/bookings/${conflictingBooking._id}/accept`)
+        .expect(409)
+        .expect(/conflict with another active booking/);
+    assert.equal((await Booking.findById(conflictingBooking._id)).status, "pending");
     await hostAgent
         .post(`/bookings/${booking._id}/reject`)
         .expect(409);

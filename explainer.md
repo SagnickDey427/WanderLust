@@ -50,6 +50,18 @@ In `booking.test.js`, I added three integration tests:
 
 **Refactor decisions:** I added `loginAgent` to reuse real authenticated sessions and `createPendingBooking` to seed known booking states directly. This keeps the tests focused on the lifecycle behavior rather than repeating setup or depending on unrelated booking-creation behavior. The tests assert HTTP responses as well as persisted database state. All 13 tests pass.
 
+# concurrency control problem -- race condition in booking confirmation
+- Host opens two tabs (Session A and B) and tries to accept two conflicting bookings simultaneously.
+- Since both operations involve **two different Booking documents**, MongoDB's document-level write-conflict mechanism alone cannot prevent this race condition. Both transactions can independently read that no confirmed conflict exists.
+- To solve this, we can either implement a global application-level lock, listing-specific locks, or enforce the constraint at the database level.
+- In relational databases like PostgreSQL, we can use a **database exclusion constraint** to prevent overlapping bookings. MongoDB doesn't provide an equivalent built-in constraint for date-range overlaps.
+- So, one solution we came up with is:
+  - The underlying problem is that conflict checking and booking confirmation are two separate operations, creating a race condition.
+  - We know that when two concurrent transactions try to write to the same document, MongoDB can generate a write conflict and abort one of the transactions.
+  - So, we cleverly make both acceptance transactions write to the **common Listing document** before performing the conflict check and booking update. This creates a shared synchronization point.
+  - The flow looks like this:
 
+    `Transaction begins → Update acceptanceVersion in Listing (a field used for synchronization) → Check for confirmed booking conflicts → Update booking status to confirmed if no conflict exists → Commit transaction`
 
-# One architechtural point : - I have designed the accept controllers such that if there are conflicting bookings , then neither can be accepted  i.e. for 10 conflicting bookings , we will have to reject 9 first only then accepting 1 is possible.
+  - If Sessions A and B start concurrently, both attempt to update the same Listing document. Only one transaction can successfully perform that write at a time. The other encounters a write conflict and is aborted.
+  - When the aborted transaction is retried, it checks the latest committed data and detects the already-confirmed overlapping booking, preventing double booking.

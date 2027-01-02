@@ -48,6 +48,10 @@ const listingSchema  = new Schema({
         default:1,
         min:1
     },
+    acceptanceVersion:{
+        type:Number,
+        default:0
+    },
     isActive:{
         type:Boolean,
         default:true
